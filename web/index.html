@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SarakShield AI — Rural Highway Smart Speedometer & 112 Co-Pilot</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SS</div>
+      <div>
+        <h1>SarakShield AI</h1>
+        <p class="subtitle">Rural Highway Smart Speedometer · NH 5 km Avg Tracker · Auto-112 SOS</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill" id="gps-pill">GPS: 27.17670, 78.00810</span>
+      <button class="btn btn-secondary" id="btn-ff-5km" title="Advance 2.5 km along NH-44">+2.5 km Jump</button>
+      <button class="btn btn-warning" id="btn-overspeed">Demo Overspeed</button>
+      <button class="btn btn-danger" id="btn-collision">Simulate Collision (112)</button>
+      <button class="btn btn-ghost" id="btn-reset">Reset</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- LEFT: SMART SPEEDOMETER HUD -->
+    <section class="card hud-card" id="hud-card">
+      <div class="card-header">
+        <h2>Smart Speedometer HUD</h2>
+        <span class="zone-badge" id="zone-badge">Limit: 80 km/h</span>
+      </div>
+
+      <!-- On-screen AI Speed Alert -->
+      <div class="alert-banner safe" id="screen-alert">
+        <strong id="alert-headline">SPEED WITHIN LIMIT</strong>
+        <span id="alert-detail">68 km/h (Limit 80 km/h)</span>
+      </div>
+
+      <!-- SVG Gauge -->
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 260 165" class="gauge-svg">
+          <path d="M 30 140 A 100 100 0 0 1 230 140" class="gauge-track" />
+          <path d="M 30 140 A 100 100 0 0 1 230 140" class="gauge-fill" id="gauge-fill" />
+          <text x="130" y="108" class="gauge-value" id="gauge-value">68</text>
+          <text x="130" y="130" class="gauge-unit">km/h</text>
+          <text x="26" y="158" class="gauge-tick">0</text>
+          <text x="122" y="28" class="gauge-tick">80</text>
+          <text x="220" y="158" class="gauge-tick">160</text>
+        </svg>
+      </div>
+
+      <!-- Speedometer Pothole Notification -->
+      <div class="pothole-hud clear" id="pothole-hud">
+        <span class="dot"></span>
+        <span id="pothole-hud-text">ROAD SURFACE CLEAR</span>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <label for="speed-slider">
+          Vehicle Speed: <strong id="slider-val">68</strong> km/h
+        </label>
+        <input type="range" id="speed-slider" min="0" max="150" value="68" />
+
+        <label for="zone-select">Active Road Zone</label>
+        <select id="zone-select">
+          <option value="nh_open">NH-44 Open Rural Stretch (80 km/h)</option>
+          <option value="nh_village">NH-44 Village Transition Gate (40 km/h)</option>
+          <option value="rural_arterial">District Rural Road / MDR (50 km/h)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- CENTER: AI ROAD VISION + NH 5KM CORRIDOR -->
+    <section class="stack">
+      <div class="card">
+        <div class="card-header">
+          <h2>AI Camera / LiDAR Pothole Detector</h2>
+          <span class="pill" id="vision-badge">0 Hazards</span>
+        </div>
+        <div class="vision-frame-wrap">
+          <img id="vision-img" alt="Road AI Feed" />
+        </div>
+        <div class="vision-actions">
+          <button class="btn btn-sm" data-sample="nh_clean_road.png">Clean NH</button>
+          <button class="btn btn-sm" data-sample="nh_single_pothole.png">Single Pothole</button>
+          <button class="btn btn-sm" data-sample="nh_multi_pothole.png">Damaged Stretch</button>
+          <button class="btn btn-sm" data-sample="nh_night_pothole.png">Night Pothole</button>
+          <label class="btn btn-sm btn-secondary upload-lbl">
+            Upload Photo
+            <input type="file" id="upload-road" accept="image/*" hidden />
+          </label>
+        </div>
+        <div class="empty-note" id="crowd-pothole-note" style="margin-top:8px;">
+          Crowdsourced Hazard Map: 0 potholes shared with upcoming vehicles.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>NH 5 km Average Speed Rule Tracker</h2>
+          <span class="pill" id="nh-total-dist">0.00 km</span>
+        </div>
+        <div class="nh-progress-wrap">
+          <div class="nh-progress-labels">
+            <span id="nh-seg-label">Segment #1 (0–5 km)</span>
+            <span id="nh-seg-dist">0.00 / 5.0 km</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="nh-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="nh-stats-row">
+            <div>Running Seg Avg: <strong id="nh-running-avg">0.0 km/h</strong></div>
+            <div id="nh-trend-badge" class="trend-badge">Waiting for 5 km mark</div>
+          </div>
+        </div>
+        <div class="history-list" id="nh-history">
+          <div class="empty-note">Cross 5.0 km (or click "+2.5 km Jump" twice) to see 5 km average speed &amp; increase/decrease report.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TRUSTED HOME CONTACT + 112 AUTO-SOS -->
+    <section class="stack">
+      <div class="card">
+        <div class="card-header">
+          <h2>Trusted Home Contact Alerts</h2>
+          <span class="pill" id="trusted-name">Priya Sharma (Home)</span>
+        </div>
+        <div class="alerts-feed" id="alerts-feed">
+          <div class="empty-note">No speed-limit violations yet.</div>
+        </div>
+      </div>
+
+      <div class="card sos-card" id="sos-card">
+        <div class="card-header">
+          <h2>112 Auto-Emergency &amp; 5-Min Summary</h2>
+          <span class="sos-status standby" id="sos-status">STANDBY</span>
+        </div>
+        <div id="sos-body">
+          <p class="empty-note">
+            Rolling 5-minute blackbox buffer active. On collision impact, AI dials <strong>112</strong>,
+            shares GPS location, and sends a 5-minute vehicle telemetry summary within seconds.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
