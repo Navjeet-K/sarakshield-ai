@@ -61,5 +61,5 @@ Open **http://127.0.0.1:8080** in your browser.
 - **Idea Submission (Card 01):** `docs/Card_01_Idea_Submission.pdf`
 
 ## 8. Team
-- **Team Member 1:** `<Your Name>` — Product Concept, Road Safety Domain Design, Testing & Demo
+- **Team Member 1:** `<Navjeet Kumar>` — Product Concept, Road Safety Domain Design, Testing & Demo
 - **AI Engineering Support:** SarakShield AI PoC Implementation (Vision, 5 km NH Corridor Engine, 112 Blackbox & HUD)
